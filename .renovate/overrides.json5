@@ -2,6 +2,13 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   packageRules: [
     {
+      description: "Keep Recyclarr on v8 until the CronJob is migrated to the v9 server",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/recyclarr/recyclarr"],
+      matchFileNames: ["kubernetes/apps/media/recyclarr/recyclarr.yaml"],
+      allowedVersions: "/^8\\./",
+    },
+    {
       description: "Keep Kokoro runtime on supported Python 3.12",
       matchDatasources: ["docker"],
       matchPackageNames: ["docker.io/library/python"],

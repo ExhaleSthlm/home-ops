@@ -30,9 +30,9 @@ spec:
     remediation:
       retries: -1
   upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
+    # Redis may write an RDB that the previous image cannot read.
+    strategy:
+      name: RetryOnFailure
   values:
     controllers:
       obico:
