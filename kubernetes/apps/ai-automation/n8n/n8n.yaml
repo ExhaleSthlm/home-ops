@@ -95,7 +95,7 @@ spec:
     image:
       repository: n8nio/n8n
       pullPolicy: IfNotPresent
-      tag: 3.5.1@sha256:c8d3b4ccb9e27df712057d17be18469c4aed8243309e392191ec49bf1a37697e
+      tag: 3.5.2@sha256:8f5fd6ddf4a23bbec5fb06eca2a590718415b7460642329dc9dfe5497eb94b49
 
     main:
       # All non secret configuration for n8n goes here...
