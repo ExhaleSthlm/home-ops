@@ -270,7 +270,7 @@ resource "kubernetes_deployment_v1" "workspace" {
 
         container {
           name              = "coder-agent"
-          image             = "codercom/enterprise-base:ubuntu@sha256:f839eab9806bc83b5563c54f55d422f661dc0a6b39f679a0ffd5d842f594ce3a"
+          image             = "codercom/enterprise-base:ubuntu@sha256:afbd1a878774663511c036ce43fbd85200ab4d14ad2bb42dc3beb1219b058ce7"
           image_pull_policy = "IfNotPresent"
           command           = ["sh", "-c", coder_agent.main.init_script]
 
