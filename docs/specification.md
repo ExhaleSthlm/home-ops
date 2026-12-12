@@ -80,6 +80,8 @@ All nodes have Nut-Client installed and configured against TrueNAS-Stor.
 - Model: homebuilt (AsRock Z370M-ITX/ac motherboard)
 - CPU: i7-8700 3,2Ghz (8:th gen, 6cores, 12 threads, Q4 2017)
 - RAM: 32GB (2133Mhz)
+- Chassi: Chenbro SR301
+- PSU: Corsair VS450 (may be replaced with Phanteks AMP GH 650W)
 - Boot drive: 120GB SATA-SSD (OCZ-VERTEX2)
 - Storage:
   - 3x12TB 7200rpm HGST/WD DC HC520 + 1x 12GB 7200rpm WD Red Pro in 2 x MIRROR | 2 wide ZFS configuration
@@ -95,6 +97,8 @@ Also runs as NUT Server (UPS) and Minio server (S3 Storage).
 - Model: homebuild (ASRock Z87E-ITX motherboard)
 - CPU: i5-4570S 2.9Ghz (4:th gen, 4 cores, 4 threads, Q1 2014)
 - RAM: 16GB (1333 Mhz)
+- Chassi: Chenbro SR301
+- PSU: Corsair VS450
 - Boot drive: 240GB SATA-SSD (SanDisk SSD Plus)
 - Storage: 4x4GB 5400rpm WD40EFRX (1 x RAIDZ1 | 3 wide and 1 spare VDEV ZFS configuration)
 
