@@ -44,7 +44,8 @@ All nodes have Nut-Client installed and configured against TrueNAS-Stor.
 - RAM: 64GB (2x 32GB Kingston Fury DDR4 3200Mhz)
 - Boot drive: 250GB SATA-SSD (PNY CS900)
 - Storage drive: 1TB NVME Storage Drive (Kingston Fury Renegade PCIe 4.0)
-- NIC: Intel i219-LM
+- Standard NIC: Intel i219-LM (1Gb)
+- Extra NIC: Intel I226-V (2.5Gb)
 
 2. k8s02
 
@@ -56,7 +57,8 @@ All nodes have Nut-Client installed and configured against TrueNAS-Stor.
 - RAM: 64GB (2x 32GB Kingston Fury DDR4 3200MHz)
 - Boot drive: 250GB SATA-SSD (PNY CS900)
 - Storage drive: 1TB NVME (Kingston Fury Renegade PCIe 4.0)
-- NIC: Intel i219-LM
+- Standard NIC: Intel i219-LM (1Gb)
+- Extra NIC: Intel I226-V (2.5Gb)
 
 3. k8s03
 
