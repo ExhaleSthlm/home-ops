@@ -419,10 +419,10 @@ spec:
                 containerPort: 9119
             resources:
               requests:
-                cpu: "2"
+                cpu: 500m
                 memory: 1Gi
               limits:
-                cpu: "2"
+                cpu: "1"
                 memory: 1Gi
             probes:
               liveness:
