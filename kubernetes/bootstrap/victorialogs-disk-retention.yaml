@@ -1,0 +1,14 @@
+# Cozystack owns VLCluster/generic. Its Monitoring API exposes time retention,
+# but does not expose VictoriaLogs' disk-usage retention flag.
+apiVersion: operator.victoriametrics.com/v1
+kind: VLCluster
+metadata:
+  name: generic
+  namespace: tenant-root
+  annotations:
+    kustomize.toolkit.fluxcd.io/ssa: Merge
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  vlstorage:
+    extraArgs:
+      retention.maxDiskUsagePercent: "80"
