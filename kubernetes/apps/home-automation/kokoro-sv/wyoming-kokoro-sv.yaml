@@ -302,7 +302,7 @@ spec:
           install:
             image:
               repository: docker.io/library/python
-              tag: 3.12.16-slim-bookworm@sha256:77ef0923e54ba27cd858ab39addb22d0e6cddb22165b8618429c9065dbf3fe68
+              tag: 3.12.16-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
             command:
               - sh
               - -ec
@@ -327,7 +327,7 @@ spec:
           app:
             image:
               repository: docker.io/library/python
-              tag: 3.12.16-slim-bookworm@sha256:77ef0923e54ba27cd858ab39addb22d0e6cddb22165b8618429c9065dbf3fe68
+              tag: 3.12.16-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
             command:
               - /data/venv/bin/python
               - /app/server.py
