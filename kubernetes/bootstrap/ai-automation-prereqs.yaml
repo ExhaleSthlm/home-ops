@@ -250,6 +250,51 @@ spec:
         - protocol: TCP
           port: 30188
 ---
+# NetworkPolicy: allow Home Assistant to call the Hermes API across namespaces.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-home-assistant-egress-hermes
+  namespace: home-automation
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: home-assistant
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai-automation
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: hermes-agent
+      ports:
+        - protocol: TCP
+          port: 8642
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-hermes-ingress-from-home-assistant
+  namespace: ai-automation
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: hermes-agent
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: home-automation
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: home-assistant
+      ports:
+        - protocol: TCP
+          port: 8642
+---
 # NetworkPolicy: allow Hermes Agent egress to Home Assistant service.
 # Purpose: Let Hermes call Home Assistant API on TCP/8123 across namespaces.
 apiVersion: networking.k8s.io/v1

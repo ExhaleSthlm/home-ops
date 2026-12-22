@@ -260,11 +260,9 @@ Public Github site that describes the cluster. ✅
 
 #### AI Workflow/Automation engine
 - Hermes Agent - Dashboard at `https://hermes.myk8s.se` (Authentik OIDC).
-  - OpenAI-compatible API: `https://hermes-api.myk8s.se/v1`.
-  - In-cluster API: `http://hermes-agent.ai-automation.svc.cozy.local:8642/v1`.
+  - Home Assistant connects directly to `http://hermes-agent.ai-automation.svc.cozy.local:8642`; OpenAI-compatible clients use `/v1` as the base path.
   - API authentication: `Authorization: Bearer <API_SERVER_KEY>`; synced from Infisical `/HERMES/API_SERVER_KEY` by External Secrets. Reloader restarts Hermes when the Secret changes.
-  - API ingress uses the wildcard TLS certificate, disables response buffering for SSE, and allows long requests. Existing network policies allow the ingress controller and clients in `ai-automation`; direct clients in other namespaces need matching ingress/egress rules.
-  - External DNS manages the API hostname. The remotely managed Cloudflare Tunnel must route `hermes-api.myk8s.se` (or a matching wildcard) to the tenant-root ingress controller. Browser-based Cloudflare Access login must not intercept API clients using Bearer authentication.
+  - The API uses an internal ClusterIP Service with no API ingress or external DNS record. Network policies permit Home Assistant pods in `home-automation` to reach Hermes on TCP/8642, with matching egress and ingress rules. Clients within `ai-automation` are already allowed.
   - CORS is only needed for direct cross-origin browser clients; configure explicit origins if required.
   - After Flux reconciliation, verify `/health` responds and `/v1/models` rejects requests without a key while accepting the configured Bearer token.
 - n8n - Automation against different services with workflow and AI Agents ✅
