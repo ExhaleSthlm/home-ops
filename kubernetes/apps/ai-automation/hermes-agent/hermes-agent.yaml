@@ -315,6 +315,9 @@ spec:
         labels:
           reloader.stakater.com/auto: "true"
   data:
+    - secretKey: API_SERVER_KEY
+      remoteRef:
+        key: /HERMES/API_SERVER_KEY
     - secretKey: HOME_ASSISTANT_TOKEN
       remoteRef:
         key: /HERMES/HOME_ASSISTANT_TOKEN
@@ -397,6 +400,12 @@ spec:
             env:
               - name: TZ
                 value: ${TZ}
+              - name: API_SERVER_ENABLED
+                value: "true"
+              - name: API_SERVER_HOST
+                value: 0.0.0.0
+              - name: API_SERVER_PORT
+                value: "8642"
               - name: HERMES_DASHBOARD
                 value: "1"
               - name: HERMES_DASHBOARD_HOST
@@ -415,6 +424,8 @@ spec:
               - secretRef:
                   name: hermes-agent-env
             ports:
+              - name: api
+                containerPort: 8642
               - name: dashboard
                 containerPort: 9119
             resources:
@@ -459,14 +470,41 @@ spec:
         annotations:
           external-dns.alpha.kubernetes.io/internal: "true"
           external-dns.alpha.kubernetes.io/technitium: "true"
-          external-dns.alpha.kubernetes.io/hostname: "hermes.${DOMAIN}"
+          external-dns.alpha.kubernetes.io/hostname: "hermes.${DOMAIN},hermes-api.${DOMAIN}"
           external-dns.alpha.kubernetes.io/target: "cluster-ingress.${DOMAIN}"
         ports:
+          api:
+            port: 8642
+            targetPort: api
           http:
             port: 9119
             targetPort: dashboard
 
     ingress:
+      hermes-api:
+        enabled: true
+        className: tenant-root
+        annotations:
+          lineage.cozystack.io/ignore: "true"
+          external-dns.alpha.kubernetes.io/target: ${CLOUDFLARE_TUNNEL_TARGET}
+          external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
+          external-dns.alpha.kubernetes.io/hostname: "hermes-api.${DOMAIN}"
+          # Hermes authenticates API clients with API_SERVER_KEY (Bearer token).
+          nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+          nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+          nginx.ingress.kubernetes.io/proxy-buffering: "off"
+        hosts:
+          - host: hermes-api.${DOMAIN}
+            paths:
+              - path: /
+                pathType: Prefix
+                service:
+                  identifier: hermes-agent
+                  port: 8642
+        tls:
+          - secretName: wildcard-le-tls-cert
+            hosts:
+              - hermes-api.${DOMAIN}
       hermes-agent:
         enabled: true
         className: tenant-root
