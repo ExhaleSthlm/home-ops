@@ -12,7 +12,7 @@ spec:
   chart:
     spec:
       chart: coder
-      version: 2.40.2
+      version: 2.40.4
       reconcileStrategy: ChartVersion
       sourceRef:
         kind: HelmRepository
