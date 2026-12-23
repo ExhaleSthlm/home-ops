@@ -116,7 +116,7 @@ spec:
           ml-api:
             image:
               repository: ghcr.io/gabe565/obico/ml-api
-              tag: latest@sha256:d96589224bde7cbf3b1be90892e8ec4d3fb7e628eb391ca63ae731f8d9bf4765
+              tag: latest@sha256:d31f72175bc205afdb087dd54b93c4c6e1ecbbf971dd7fc4d4226b0a6150cd04
               pullPolicy: IfNotPresent
             env:
               DEBUG: "True"
