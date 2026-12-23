@@ -43,7 +43,7 @@ spec:
           web:
             image:
               repository: ghcr.io/gabe565/obico/web
-              tag: latest@sha256:f952a5509d22e452f0df73d975616f46c5b9ad84103f94b7ba61987ac3aa922f
+              tag: latest@sha256:a2c7d14dd5c0eec8aff336baf9c5ce5098ed6e168c42f4f860dfc808281c9213
               pullPolicy: IfNotPresent
             env:
               TZ: ${TZ}
