@@ -4,6 +4,7 @@ kind: Namespace
 metadata:
   name: ai-gateway
   labels:
+    ingress.svc.egress: allow
     app.kubernetes.io/name: ai-gateway
     app.kubernetes.io/instance: ai-gateway
 ---
@@ -79,7 +80,7 @@ spec:
             matchExpressions:
               - key: kubernetes.io/metadata.name
                 operator: In
-                values: [ai-automation, coder, coder-workspaces]
+                values: [ai-automation, ai-agents, coder, coder-workspaces]
       ports:
         - protocol: TCP
           port: 4000
@@ -146,7 +147,12 @@ metadata:
   name: allow-ai-gateway-egress
   namespace: ai-gateway
 spec:
-  podSelector: {}
+  # The standalone gateway has its own narrower egress policy.
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/instance
+        operator: NotIn
+        values: [agentgateway]
   policyTypes: ["Egress"]
   egress:
     - to:

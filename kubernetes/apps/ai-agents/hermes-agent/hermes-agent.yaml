@@ -3,7 +3,9 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: hermes-agent-data
-  namespace: ai-automation
+  namespace: ai-agents
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
   labels:
     backup.myk8s.se/volume: "true"
 spec:
@@ -18,7 +20,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: hermes-agent-python-overrides
-  namespace: ai-automation
+  namespace: ai-agents
 data:
   sitecustomize.py: |
     """Cluster-local Python startup overrides for Hermes."""
@@ -39,7 +41,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: hermes-agent-config-bootstrap
-  namespace: ai-automation
+  namespace: ai-agents
 data:
   ensure-hermes-config.py: |
     from copy import deepcopy
@@ -300,7 +302,7 @@ apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: es-hermes-agent-env
-  namespace: ai-automation
+  namespace: ai-agents
 spec:
   refreshInterval: 1h
   secretStoreRef:
@@ -318,6 +320,9 @@ spec:
     - secretKey: API_SERVER_KEY
       remoteRef:
         key: /HERMES/API_SERVER_KEY
+    - secretKey: AGENTGATEWAY_API_KEY
+      remoteRef:
+        key: /AI_GATEWAY/AGENTGATEWAY_API_KEY
     - secretKey: HOME_ASSISTANT_TOKEN
       remoteRef:
         key: /HERMES/HOME_ASSISTANT_TOKEN
@@ -345,7 +350,7 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: hermes-agent
-  namespace: ai-automation
+  namespace: ai-agents
   labels:
     sharding.fluxcd.io/key: shard0
   annotations:
@@ -382,6 +387,8 @@ spec:
               - -ec
             args:
               - |
+                # Do not initialize an empty home during a namespace migration.
+                test -f /opt/data/.namespace-migration-complete
                 /opt/hermes/.venv/bin/hermes config migrate
                 /opt/hermes/.venv/bin/python /opt/hermes-bootstrap/ensure-hermes-config.py
                 /opt/hermes/.venv/bin/hermes config check

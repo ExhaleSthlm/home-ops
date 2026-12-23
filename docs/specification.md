@@ -260,15 +260,16 @@ Public Github site that describes the cluster. ✅
 
 #### AI Workflow/Automation engine
 - Hermes Agent - Dashboard at `https://hermes.myk8s.se` (Authentik OIDC).
-  - Home Assistant connects directly to `http://hermes-agent.ai-automation.svc.cozy.local:8642`; OpenAI-compatible clients use `/v1` as the base path.
+  - Runs in `ai-agents`. Home Assistant can use `http://hermes-agent.ai-agents.svc.cozy.local:8642`; the old `hermes-agent.ai-automation.svc.cozy.local` address remains as an ExternalName alias. OpenAI-compatible clients use `/v1` as the base path.
   - API authentication: `Authorization: Bearer <API_SERVER_KEY>`; synced from Infisical `/HERMES/API_SERVER_KEY` by External Secrets. Reloader restarts Hermes when the Secret changes.
-  - The API uses an internal ClusterIP Service with no API ingress or external DNS record. Network policies permit Home Assistant pods in `home-automation` to reach Hermes on TCP/8642, with matching egress and ingress rules. Clients within `ai-automation` are already allowed.
+  - The API uses an internal ClusterIP Service with no API ingress or external DNS record. Network policies permit Home Assistant pods in `home-automation` to reach Hermes on TCP/8642, with matching egress and ingress rules. Other callers require explicit rules.
   - CORS is only needed for direct cross-origin browser clients; configure explicit origins if required.
   - After Flux reconciliation, verify `/health` responds and `/v1/models` rejects requests without a key while accepting the configured Bearer token.
+- Agentgateway standalone - `ai-gateway`, PostgreSQL-backed UI at `https://ag.myk8s.se/ui/` behind Authentik. Internal client endpoint: `http://agentgateway.ai-gateway.svc.cozy.local:4000`. Models and tool policies are managed in the UI; secrets are delivered from Infisical through External Secrets. See [deployment and migration notes](ai-platform.md).
 - n8n - Automation against different services with workflow and AI Agents ✅
   [Helm Chart](https://github.com/8gears/n8n-helm-chart)
 - qdrant - vector database ✅
-- kMCP - Platform for running MCP-servers in Kubernetes (https://kagent.dev/docs/kmcp) ✅
+- kMCP - Controller in `mcp-system`; deploy future MCP servers in `mcp-servers` (https://kagent.dev/docs/kmcp) ✅
 - deepeval-mcp - Agent evaluation platform. ✅
 - docling-serve - Document conversion for RAG (https://github.com/docling-project/docling-serve) ✅
 - nocodb - spreadsheet like database. ✅

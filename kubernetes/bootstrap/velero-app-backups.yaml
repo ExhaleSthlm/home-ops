@@ -42,6 +42,9 @@ spec:
       - 3d-print
       - ai-gateway
       - ai-automation
+      - ai-agents
+      - mcp-system
+      - mcp-servers
       - atuin
       - coder
       - coder-workspaces

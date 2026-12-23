@@ -8,7 +8,8 @@ metadata:
 spec:
   interval: 1h
   ref:
-    branch: main
+    # Pin the chart source during the namespace migration.
+    commit: 8f26f0474e1e36699673246512b7040bd8b63775
   url: https://github.com/kagent-dev/kmcp.git
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
@@ -16,7 +17,7 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: kmcp-crds
-  namespace: ai-automation
+  namespace: mcp-system
   annotations:
     lineage.cozystack.io/ignore: "true"
 spec:
@@ -44,14 +45,14 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: kmcp
-  namespace: ai-automation
+  namespace: mcp-system
   annotations:
     lineage.cozystack.io/ignore: "true"
 spec:
   interval: 1h
   dependsOn:
     - name: kmcp-crds
-      namespace: ai-automation
+      namespace: mcp-system
   chart:
     spec:
       chart: ./helm/kmcp
@@ -71,7 +72,8 @@ spec:
     crds: CreateReplace
   values:
     image:
-      repository: ghcr.io/kagent-dev/kmcp/controller
+      registry: ghcr.io
+      repository: kagent-dev/kmcp/controller
       tag: "0.4.0@sha256:18caabf70adbba87519f2ec64f2834f9f355f046fa72b7f7351d770bcc7c0583"
       pullPolicy: IfNotPresent
     controller:

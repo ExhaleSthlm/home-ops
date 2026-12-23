@@ -1,0 +1,33 @@
+---
+# Retain the original data for rollback after the ai-agents migration.
+# This claim must not be deleted until the migrated installation is backed up.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: hermes-agent-data
+  namespace: ai-automation
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  labels:
+    backup.myk8s.se/volume: "true"
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: local
+---
+# Preserve the URL configured in Home Assistant after the namespace migration.
+apiVersion: v1
+kind: Service
+metadata:
+  name: hermes-agent
+  namespace: ai-automation
+spec:
+  type: ExternalName
+  externalName: hermes-agent.ai-agents.svc.cozy.local
+  ports:
+    - name: api
+      port: 8642
+    - name: http
+      port: 9119

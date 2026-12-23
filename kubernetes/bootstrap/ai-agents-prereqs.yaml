@@ -1,0 +1,187 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ai-agents
+  labels:
+    app.kubernetes.io/name: ai-agents
+    ingress.svc.egress: allow
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: ai-agents
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: hermes-connectivity
+  namespace: ai-agents
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: hermes-agent
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tenant-root
+      ports:
+        - {protocol: TCP, port: 9119}
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai-gateway
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: agentgateway
+      ports:
+        - {protocol: TCP, port: 4000}
+    # Preserve existing Ollama access until Hermes is switched to AG models.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai-automation
+      ports:
+        - {protocol: TCP, port: 11434}
+    # Telegram, OpenRouter and web tools remain functional during migration.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16]
+      ports:
+        - {protocol: TCP, port: 443}
+    # Authentik can resolve through the internal ingress address.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tenant-root
+      ports:
+        - {protocol: TCP, port: 443}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-hermes-to-ollama
+  namespace: ai-automation
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai-agents
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: hermes-agent
+      ports:
+        - {protocol: TCP, port: 11434}
+---
+# NetworkPolicy: allow Home Assistant to call the Hermes API across namespaces.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-home-assistant-egress-hermes
+  namespace: home-automation
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: home-assistant
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai-agents
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: hermes-agent
+      ports:
+        - protocol: TCP
+          port: 8642
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-hermes-ingress-from-home-assistant
+  namespace: ai-agents
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: hermes-agent
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: home-automation
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: home-assistant
+      ports:
+        - protocol: TCP
+          port: 8642
+---
+# NetworkPolicy: allow Hermes Agent egress to Home Assistant service.
+# Purpose: Let Hermes call Home Assistant API on TCP/8123 across namespaces.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-hermes-egress-home-assistant
+  namespace: ai-agents
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: hermes-agent
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: home-automation
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: home-assistant
+      ports:
+        - protocol: TCP
+          port: 8123
+---
+# NetworkPolicy: allow ingress to Home Assistant from Hermes Agent namespace.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-home-assistant-ingress-from-hermes
+  namespace: home-automation
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: home-assistant
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai-agents
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: hermes-agent
+      ports:
+        - protocol: TCP
+          port: 8123
