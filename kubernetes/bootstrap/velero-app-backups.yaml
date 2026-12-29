@@ -49,7 +49,6 @@ spec:
       - coder
       - coder-workspaces
       - media
-      - nextcloud
       - peanut
       - technitium-dns
     resourcePolicy:
