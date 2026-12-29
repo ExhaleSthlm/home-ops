@@ -53,7 +53,7 @@ metadata:
   annotations:
     kubevirt.io/latest-observed-api-version: v1
 spec:
-  runStrategy: Always
+  runStrategy: Halted
   template:
     metadata:
       labels:

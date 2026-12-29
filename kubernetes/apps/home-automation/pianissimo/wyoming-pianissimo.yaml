@@ -18,6 +18,7 @@ metadata:
   name: wyoming-pianissimo
   namespace: home-automation
 spec:
+  suspend: true
   interval: 30m
   timeout: 15m
   chartRef:
