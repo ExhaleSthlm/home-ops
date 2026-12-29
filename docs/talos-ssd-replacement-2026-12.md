@@ -62,4 +62,11 @@ Status as of 2026-12-29: k8s03 replaced and running Talos v1.14.2; k8s01 is not 
 - [ ] Wait for node Ready, etcd member healthy, ZFS `data` ONLINE, LINSTOR satellite Online, DRBD resources UpToDate, CSI volumes attached and CNPG instances healthy. Then uncordon and check workload/backup health.
 - [ ] Only after a stable observation period repeat on k8s01.
 
+## After the SSD replacements
+
+- [ ] Once k8s03 is back in its normal location and healthy, complete the k8s01 SATA SSD replacement using the per-node runbook. Do not start another node operation until etcd, storage, databases and workloads have recovered.
+- [ ] Upgrade k8s02 from Talos v1.13.6 to v1.14.2 using the same verified factory schematic and extensions. Before upgrading, verify its current MachineConfig, installer target and backups; follow the same one-node-at-a-time drain, HA placement and post-upgrade checks. No SATA SSD replacement is planned for k8s02 in this step.
+- [ ] Confirm k8s01, k8s02 and k8s03 all report Talos v1.14.2, with healthy etcd, ZFS, LINSTOR/DRBD, CNPG, Flux and application backups.
+- [ ] If time and cluster stability permit, plan a separate Cozystack upgrade. First confirm the target release and its Talos/Kubernetes compatibility, review release notes and migration steps, verify fresh etcd/Velero/CNPG backups, then upgrade and validate. Do not combine this with an unfinished node or storage operation.
+
 Physical access: **yes**, for swapping the SATA SSD and usually for selecting/confirming the USB boot device and install target. Keyboard and monitor are strongly recommended for first boot and recovery; remote Talos maintenance access may work if network/BIOS boot order are already correct, but should not be the only recovery path.
