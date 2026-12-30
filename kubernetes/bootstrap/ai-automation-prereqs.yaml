@@ -8,6 +8,7 @@ metadata:
     app.kubernetes.io/name: ai-automation
     app.kubernetes.io/instance: ai-automation
     ingress.svc.egress: allow # <--- opt-in label for ingress-controller traffic
+---
 # NetworkPolicy: allow ingress from the tenant-root namespace (Ingress controller lives there).
 # Purpose: Let ingress controller reach any app Service/Pod in the ai-automation namespace on any port.
 # Notes: Ingress traffic originates from pods in the `tenant-root` namespace.
