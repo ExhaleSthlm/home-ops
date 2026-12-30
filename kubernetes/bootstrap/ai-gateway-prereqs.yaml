@@ -7,63 +7,6 @@ metadata:
     ingress.svc.egress: allow
     app.kubernetes.io/name: ai-gateway
     app.kubernetes.io/instance: ai-gateway
----
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: es-litellm-db-creds
-  namespace: ai-gateway
-spec:
-  refreshInterval: 1h
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: infisical
-  target:
-    name: litellm-db-creds
-    creationPolicy: Owner
-    template:
-      type: kubernetes.io/basic-auth
-      metadata:
-        labels:
-          reloader.stakater.com/auto: "true"
-      data:
-        username: litellm
-        password: "{{ .password }}"
-        DATABASE_URL: "postgresql://litellm:{{ .password }}@litellm-db-rw.ai-gateway.svc:5432/litellm?sslmode=require"
-  data:
-    - secretKey: password
-      remoteRef:
-        key: /AI_GATEWAY/CNPG_PASSWORD
----
-apiVersion: postgresql.cnpg.io/v1
-kind: Cluster
-metadata:
-  name: litellm-db
-  namespace: ai-gateway
-spec:
-  instances: 2
-  plugins:
-    - name: barman-cloud.cloudnative-pg.io
-      isWALArchiver: true
-      parameters:
-        barmanObjectName: postgres-backups
-        serverName: litellm-db
-  affinity:
-    enablePodAntiAffinity: true
-    topologyKey: kubernetes.io/hostname
-    podAntiAffinityType: preferred
-  storage:
-    size: 5Gi
-    storageClass: local
-  bootstrap:
-    initdb:
-      database: litellm
-      owner: litellm
-      secret:
-        name: litellm-db-creds
-  monitoring:
-    enablePodMonitor: true
----
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

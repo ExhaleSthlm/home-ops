@@ -8,66 +8,6 @@ metadata:
     app.kubernetes.io/name: ai-automation
     app.kubernetes.io/instance: ai-automation
     ingress.svc.egress: allow # <--- opt-in label for ingress-controller traffic
----
-# yaml-language-server: $schema=https://raw.githubusercontent.com/external-secrets/external-secrets/refs/heads/main/config/crds/bases/external-secrets.io_externalsecrets.yaml
-# CNPG database credentials for ai-automation cluster (shared by all apps)
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: es-ai-automation-db-creds
-  namespace: ai-automation
-spec:
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: infisical
-  target:
-    name: ai-automation-db-creds
-    creationPolicy: Owner
-    template:
-      metadata:
-        labels:
-          reloader.stakater.com/auto: "true"
-  data:
-    - secretKey: username
-      remoteRef:
-        key: /AI_AUTOMATION/CNPG_USERNAME
-    - secretKey: password
-      remoteRef:
-        key: /AI_AUTOMATION/CNPG_PASSWORD
----
-# yaml-language-server: $schema=https://raw.githubusercontent.com/cloudnative-pg/cloudnative-pg/main/config/crd/bases/postgresql.cnpg.io_clusters.yaml
-# CloudNativePG Cluster for AI Automation namespace.
-apiVersion: postgresql.cnpg.io/v1
-kind: Cluster
-metadata:
-  name: ai-automation
-  namespace: ai-automation
-spec:
-  instances: 2
-  plugins:
-    - name: barman-cloud.cloudnative-pg.io
-      isWALArchiver: true
-      parameters:
-        barmanObjectName: postgres-backups
-        serverName: ai-automation
-  affinity:
-    enablePodAntiAffinity: true
-    topologyKey: kubernetes.io/hostname
-    podAntiAffinityType: preferred
-
-  storage:
-    size: 10Gi
-
-  bootstrap:
-    initdb:
-      database: n8n
-      owner: ai-automation-cnpg
-      secret:
-        name: ai-automation-db-creds
-
-  monitoring:
-    enablePodMonitor: true
----
 # NetworkPolicy: allow ingress from the tenant-root namespace (Ingress controller lives there).
 # Purpose: Let ingress controller reach any app Service/Pod in the ai-automation namespace on any port.
 # Notes: Ingress traffic originates from pods in the `tenant-root` namespace.
