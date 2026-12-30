@@ -30,7 +30,6 @@ metadata:
   name: atuin
   namespace: atuin
 spec:
-  suspend: true
   interval: 1h
   chartRef:
     kind: OCIRepository

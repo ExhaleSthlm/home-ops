@@ -280,7 +280,6 @@ metadata:
   labels:
     sharding.fluxcd.io/key: shard0
 spec:
-  suspend: true
   interval: 30m
   timeout: 20m
   chartRef:
