@@ -201,7 +201,7 @@ resource "kubernetes_deployment_v1" "workspace" {
 
         container {
           name              = "desktop"
-          image             = "lscr.io/linuxserver/vscode:latest@sha256:b7c3a850aa13540be928b7293ded751d1370b232e56e4b38517b425c97d87f9a"
+          image             = "lscr.io/linuxserver/vscode:latest@sha256:a7c81b0557e85e16523590e518918d1e32becb909194ce8ecbfcc591f93a8b14"
           image_pull_policy = "IfNotPresent"
 
           env {
